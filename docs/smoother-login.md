@@ -21,12 +21,12 @@ The look and the settings stay the same. The code is in [`src/extension.js`](../
 
 ## What it brings
 
-How long GNOME hung from shortly before the desktop on, in a separate GNOME 51.2 test session at 2560x1600 with only this extension, three logins each:
+How long GNOME hung from shortly before the desktop on, in a separate GNOME 51.2 test session at 2560x1600 with only this extension, three logins each (five for the pull request):
 
-| | As the desktop appears | 0.8 seconds later |
+| | As the desktop appears | Right after that |
 |---|---|---|
 | Original (81) | 110, 112 and 115 ms | – |
-| [Pull request 1423](https://github.com/aunetx/blur-my-shell/pull/1423) | 34, 36 and 37 ms | 48, 52 and 53 ms |
+| [Pull request 1423](https://github.com/aunetx/blur-my-shell/pull/1423) | 36 to 40 ms | 62 to 67 ms |
 | This fork | no hang over 28 ms | no hang over 28 ms |
 
 On a MacBook Pro 13" 2020 with Fedora 45, together with [the same idea for Dash2Dock Lite](https://github.com/mordu646/dash2dock-lite), a stutter was still there but clearly more pleasant than before.
@@ -37,7 +37,7 @@ On a MacBook Pro 13" 2020 with Fedora 45, together with [the same idea for Dash2
 - **It does not always fit into the dark phase.** With several extensions, or on a slower start, some of it can still reach the desktop. With Blur my Shell, Dash2Dock Lite and three more extensions, 10 of 15 test logins had no hang on the desktop. The others had one or two, of up to 0.24 seconds.
 - **It gives up a precaution.** The original waits for GNOME to finish loading because of earlier bugs. We saw none of them, but we tested only one machine.
 
-That is why the pull request offers the gentler version, which leaves the startup animation alone and only moves the menus to 0.8 seconds after it.
+That is why the pull request offers the gentler version, which leaves the startup animation alone and only moves the menus to right after its last frame.
 
 ## What was tested
 
