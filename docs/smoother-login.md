@@ -14,7 +14,7 @@ It happens once per login. After that everything is ready, which is why nothing 
 
 | | Original (81) | This fork |
 |---|---|---|
-| **When** | When the desktop is there | At the start of the login, while the screen is still dark |
+| **When** | When the desktop is there | At the start of the login, during GNOME's startup animation |
 | **How** | All menus in one go | One menu at a time, while GNOME has nothing else to do |
 
 The look and the settings stay the same. The code is in [`src/extension.js`](../src/extension.js) (when) and [`src/components/popup/index.js`](../src/components/popup/index.js) (one at a time).
@@ -27,15 +27,15 @@ Measured on 27 December 2026 in a separate GNOME 51.2 test session at 2560x1600.
 |---|---|---|
 | Original with [pull request 1423](https://github.com/aunetx/blur-my-shell/pull/1423) | 20 of 20 | mostly around 60 ms, at most 94 ms |
 | This fork | 0 of 20 | – |
-| This fork with the [Dash2Dock Lite fork](https://github.com/mordu646/dash2dock-lite/blob/main/docs/smoother-login.md) and three more extensions | 0 of 35 | – |
+| This fork with the [Dash2Dock Lite fork](https://github.com/mordu646/dash2dock-lite/blob/main/docs/smoother-login.md) and three more extensions | 0 of 15 | – |
 
 The first two rows were measured with only this extension. In three earlier measurements, version 81 hung for 110 to 115 ms each time.
 
-On a MacBook Pro 13" 2020 with Fedora 45, together with the dock, the login was clearly smoother than before. That was an earlier version of this change.
+On a MacBook Pro 13" 2020 with Fedora 45, together with the dock, the login was clearly smoother than before. That was an earlier version of this change. A small stutter is left. The current version has only run in the test session so far.
 
 ## The downsides
 
-- **The work does not go away.** It now falls into the fade-in from the dark, which can stutter more than before.
+- **The work does not go away.** It now falls into GNOME's startup animation, which can stutter more than before. If the login screen already shows the wallpaper, as with [Settle](https://github.com/mordu646/settle-lockscreen), the picture is not dark then and you can see it. For the dock, that is just what made it [worse](https://github.com/mordu646/dash2dock-lite/blob/main/docs/smoother-login.md#what-did-not-work) on a real computer.
 - **It is no guarantee.** If the computer is very busy at login, some of it still reaches the desktop.
 - **It gives up a precaution.** The original waits for GNOME to finish loading because of earlier bugs. We saw none of them, but we only tested GNOME 51.2, not with Dash to Dock and not after waking from sleep.
 

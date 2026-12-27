@@ -14,7 +14,7 @@ Das passiert einmal pro Anmeldung. Danach ist alles fertig, deshalb ruckelt im A
 
 | | Original (81) | Dieser Fork |
 |---|---|---|
-| **Wann** | Wenn der Desktop da ist | Am Anfang der Anmeldung, solange der Bildschirm noch dunkel ist |
+| **Wann** | Wenn der Desktop da ist | Am Anfang der Anmeldung, während GNOMEs Startanimation |
 | **Wie** | Alle Menüs auf einen Schlag | Ein Menü nach dem anderen, wenn GNOME gerade nichts zu tun hat |
 
 Aussehen und Einstellungen bleiben gleich. Der Code steht in [`src/extension.js`](../src/extension.js) (wann) und [`src/components/popup/index.js`](../src/components/popup/index.js) (eins nach dem anderen).
@@ -27,15 +27,15 @@ Gemessen am 27. Dezember 2026 in einer getrennten Test-Sitzung mit GNOME 51.2 be
 |---|---|---|
 | Original mit [Pull Request 1423](https://github.com/aunetx/blur-my-shell/pull/1423) | 20 von 20 | meist rund 60 ms, höchstens 94 ms |
 | Dieser Fork | 0 von 20 | – |
-| Dieser Fork mit dem [Fork von Dash2Dock Lite](https://github.com/mordu646/dash2dock-lite/blob/main/docs/smoother-login.de.md) und drei weiteren Erweiterungen | 0 von 35 | – |
+| Dieser Fork mit dem [Fork von Dash2Dock Lite](https://github.com/mordu646/dash2dock-lite/blob/main/docs/smoother-login.de.md) und drei weiteren Erweiterungen | 0 von 15 | – |
 
 Die ersten beiden Zeilen sind nur mit dieser Erweiterung gemessen. Version 81 hing in drei früheren Messungen jedes Mal 110 bis 115 ms.
 
-Auf einem MacBook Pro 13" 2020 mit Fedora 45, zusammen mit dem Dock, war die Anmeldung deutlich ruhiger als vorher. Dort lief eine frühere Fassung dieser Änderung.
+Auf einem MacBook Pro 13" 2020 mit Fedora 45, zusammen mit dem Dock, war die Anmeldung deutlich ruhiger als vorher. Dort lief eine frühere Fassung dieser Änderung. Ein kleiner Ruckler ist geblieben. Die jetzige Fassung lief bisher nur in der Test-Sitzung.
 
 ## Die Nachteile
 
-- **Die Arbeit verschwindet nicht.** Sie fällt jetzt in das Einblenden aus dem Dunkeln, das dadurch stärker ruckeln kann.
+- **Die Arbeit verschwindet nicht.** Sie fällt jetzt in GNOMEs Startanimation, die dadurch stärker ruckeln kann. Zeigt schon der Anmeldebildschirm das Hintergrundbild, wie mit [Settle](https://github.com/mordu646/settle-lockscreen), ist das Bild da nicht dunkel, und du kannst es sehen. Beim Dock wurde es auf einem echten Rechner genau dadurch [schlimmer](https://github.com/mordu646/dash2dock-lite/blob/main/docs/smoother-login.de.md#was-nicht-geklappt-hat).
 - **Eine Garantie ist es nicht.** Ist der Rechner beim Anmelden stark beschäftigt, landet ein Teil trotzdem auf dem Desktop.
 - **Eine Vorsichtsmaßnahme fällt weg.** Das Original wartet wegen früherer Fehler, bis GNOME fertig geladen ist. Wir haben keinen davon gesehen, aber nur mit GNOME 51.2 getestet, nicht mit Dash to Dock und nicht nach dem Aufwachen aus dem Ruhezustand.
 
