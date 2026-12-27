@@ -6,33 +6,43 @@ Nach dem Anmelden ruckelte GNOME genau dann, wenn der Desktop erschien. Ohne die
 
 ## Die Ursache
 
-Blur my Shell wartet, bis GNOMEs Startanimation vorbei ist, und richtet dann alles auf einmal ein. Bei den Pop-ups heißt das: die Oberfläche neu gestalten und jedes vorhandene Menü vorbereiten, in unserem Test 24 Flächen. So lange zeichnet GNOME nichts, und das Ende der Animation hängt.
+Blur my Shell wartet, bis GNOMEs Startanimation vorbei ist, und richtet dann das meiste auf einmal ein. Allein bei den Pop-ups heißt das: die Oberfläche neu gestalten und jedes vorhandene Menü vorbereiten, in unserem Test 24 Flächen. So lange zeichnet GNOME nichts, und das Bild hängt genau dann, wenn der Desktop da ist.
 
 Das passiert einmal pro Anmeldung. Danach ist alles fertig, deshalb ruckelt im Alltag nichts.
 
 ## Die Änderung
 
-| | Vorher | Jetzt |
+| | Original | Dieser Fork |
 |---|---|---|
-| **Wann** | Genau wenn der Desktop erscheint | 0,8 Sekunden später |
+| **Wann** | Wenn der Desktop da ist | Am Anfang der Anmeldung, solange der Bildschirm noch dunkel ist |
 | **Wie** | Alle Menüs auf einen Schlag | Ein Menü nach dem anderen, wenn GNOME gerade nichts zu tun hat |
 
-Ein Menü, das du in den ersten 0,8 Sekunden öffnest, ist noch nicht unscharf und wird es, während es offen ist. Aussehen und Einstellungen bleiben gleich.
-
-Der Code steht in [`src/extension.js`](../src/extension.js) (die Wartezeit) und [`src/components/popup/index.js`](../src/components/popup/index.js) (eins nach dem anderen).
+Aussehen und Einstellungen bleiben gleich. Der Code steht in [`src/extension.js`](../src/extension.js) (wann) und [`src/components/popup/index.js`](../src/components/popup/index.js) (eins nach dem anderen).
 
 ## Was es bringt
 
-So lange hing GNOME, gemessen in einer getrennten Test-Sitzung mit GNOME 51.2 bei 2560x1600, je drei Durchläufe:
+So lange hing GNOME ab kurz vor dem Desktop, gemessen in einer getrennten Test-Sitzung mit GNOME 51.2 bei 2560x1600, nur mit dieser Erweiterung, je drei Anmeldungen:
 
 | | Wenn der Desktop erscheint | 0,8 Sekunden später |
 |---|---|---|
-| Original | 115, 122 und 231 ms | – |
-| Dieser Fork | 37, 38 und 40 ms | 51, 57 und 58 ms |
+| Original (81) | 110, 112 und 115 ms | – |
+| [Pull Request 1423](https://github.com/aunetx/blur-my-shell/pull/1423) | 34, 36 und 37 ms | 48, 52 und 53 ms |
+| Dieser Fork | kein Hänger über 28 ms | kein Hänger über 28 ms |
 
-Der Rest verschwindet nicht, er rückt in einen Moment, in dem sich nichts bewegt. Auf einem MacBook Pro 13" 2020 mit Fedora 45 lief das Anmelden deutlich ruhiger.
+Auf einem MacBook Pro 13" 2020 mit Fedora 45, zusammen mit [derselben Idee für Dash2Dock Lite](https://github.com/mordu646/dash2dock-lite), war noch ein Ruckler da, aber deutlich angenehmer als vorher.
 
-Auch getestet: Sperren und Entsperren, ein Menü öffnen, bevor seine Unschärfe fertig ist, und die Erweiterung mitten im Einrichten ausschalten. Nicht getestet: GNOME 46 bis 50.
+## Die Nachteile
+
+- **Die Arbeit verschwindet nicht.** Sie fällt jetzt in das Einblenden aus dem Dunkeln, das dadurch stärker ruckeln kann.
+- **Sie passt nicht immer in die dunkle Phase.** Mit mehreren Erweiterungen oder bei einem langsameren Start kann ein Rest noch auf dem Desktop landen. Mit Blur my Shell, Dash2Dock Lite und drei weiteren Erweiterungen hatten 10 von 15 Test-Anmeldungen keinen Hänger auf dem Desktop. Die übrigen hatten ein bis zwei von bis zu 0,24 Sekunden.
+- **Eine Vorsichtsmaßnahme fällt weg.** Das Original wartet wegen früherer Fehler, bis GNOME fertig geladen ist. Wir haben keinen davon gesehen, aber nur auf einem Gerät getestet.
+
+Deshalb bietet der Pull Request die sanftere Fassung an: Sie lässt die Startanimation in Ruhe und verschiebt nur die Menüs auf 0,8 Sekunden danach.
+
+## Was getestet ist
+
+- Sperren und Entsperren, und die Erweiterung aus- und wieder einschalten, auch während des Starts.
+- **Nicht getestet:** mehrere Bildschirme und GNOME 46 bis 50.
 
 ## Installieren
 

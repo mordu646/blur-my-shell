@@ -1,6 +1,6 @@
 # Blur my Shell
 
-> **Fork** by mordu of [aunetx/blur-my-shell](https://github.com/aunetx/blur-my-shell). It changes one thing: the popups get their blur just after the desktop appears, so logging in stutters less. Offered to the original in [pull request 1423](https://github.com/aunetx/blur-my-shell/pull/1423).
+> **Fork** by mordu of [aunetx/blur-my-shell](https://github.com/aunetx/blur-my-shell). It changes one thing: all the blur is set up at the start of the login, while the screen is still dark, so the desktop stutters less once it is there. A gentler version for everyone is offered to the original in [pull request 1423](https://github.com/aunetx/blur-my-shell/pull/1423).
 > 📖 [What was changed and why](docs/smoother-login.md) · 🇩🇪 [Auf Deutsch](docs/smoother-login.de.md)
 
 [<img src="https://github.com/aunetx/files_utils/raw/master/get_it_on_gnome_extensions.png" height="100" align="right">](https://extensions.gnome.org/extension/3193/blur-my-shell/)

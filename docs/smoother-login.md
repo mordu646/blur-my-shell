@@ -6,33 +6,43 @@ After logging in, GNOME stuttered just as the desktop appeared. With Blur my She
 
 ## The cause
 
-Blur my Shell waits until GNOME's startup animation is over and then sets everything up at once. For the popups that means restyling the interface and preparing every menu that exists, 24 surfaces in our test. GNOME draws nothing during that time, so the end of the animation hangs.
+Blur my Shell waits until GNOME's startup animation is over and then sets up most of its blur at once. For the popups alone that means restyling the interface and preparing every menu that exists, 24 surfaces in our test. GNOME draws nothing during that time, so the picture hangs just as the desktop is there.
 
 It happens once per login. After that everything is ready, which is why nothing stutters in daily use.
 
 ## The change
 
-| | Before | Now |
+| | Original | This fork |
 |---|---|---|
-| **When** | Right as the desktop appears | 0.8 seconds later |
+| **When** | When the desktop is there | At the start of the login, while the screen is still dark |
 | **How** | All menus in one go | One menu at a time, while GNOME has nothing else to do |
 
-A menu opened in the first 0.8 seconds has no blur yet and gets it while it is open. The look and the settings stay the same.
-
-The code is in [`src/extension.js`](../src/extension.js) (the delay) and [`src/components/popup/index.js`](../src/components/popup/index.js) (one at a time).
+The look and the settings stay the same. The code is in [`src/extension.js`](../src/extension.js) (when) and [`src/components/popup/index.js`](../src/components/popup/index.js) (one at a time).
 
 ## What it brings
 
-How long GNOME hung, in a separate GNOME 51.2 test session at 2560x1600, three runs each:
+How long GNOME hung from shortly before the desktop on, in a separate GNOME 51.2 test session at 2560x1600 with only this extension, three logins each:
 
 | | As the desktop appears | 0.8 seconds later |
 |---|---|---|
-| Original | 115, 122 and 231 ms | – |
-| This fork | 37, 38 and 40 ms | 51, 57 and 58 ms |
+| Original (81) | 110, 112 and 115 ms | – |
+| [Pull request 1423](https://github.com/aunetx/blur-my-shell/pull/1423) | 34, 36 and 37 ms | 48, 52 and 53 ms |
+| This fork | no hang over 28 ms | no hang over 28 ms |
 
-The rest does not go away, it moves to a moment when nothing is moving. On a MacBook Pro 13" 2020 with Fedora 45 the login was clearly smoother.
+On a MacBook Pro 13" 2020 with Fedora 45, together with [the same idea for Dash2Dock Lite](https://github.com/mordu646/dash2dock-lite), a stutter was still there but clearly more pleasant than before.
 
-Also tested: locking and unlocking, opening a menu before its blur is ready, and turning the extension off in the middle of the setup. Not tested: GNOME 46 to 50.
+## The downsides
+
+- **The work does not go away.** It now falls into the fade-in from the dark, which can stutter more than before.
+- **It does not always fit into the dark phase.** With several extensions, or on a slower start, some of it can still reach the desktop. With Blur my Shell, Dash2Dock Lite and three more extensions, 10 of 15 test logins had no hang on the desktop. The others had one or two, of up to 0.24 seconds.
+- **It gives up a precaution.** The original waits for GNOME to finish loading because of earlier bugs. We saw none of them, but we tested only one machine.
+
+That is why the pull request offers the gentler version, which leaves the startup animation alone and only moves the menus to 0.8 seconds after it.
+
+## What was tested
+
+- Locking and unlocking, and turning the extension off and on, also during startup.
+- **Not tested:** several monitors, and GNOME 46 to 50.
 
 ## Install
 
