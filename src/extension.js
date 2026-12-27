@@ -1,5 +1,4 @@
 import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -45,8 +44,6 @@ export default class BlurMyShell extends Extension {
 
         this._connection = new Connections;
         this._connections = [this._connection];
-        this._startup_complete_id = 0;
-        this._popup_idle_id = 0;
         this._user_session_mode_enabled = false;
         this._paused = false;
 
@@ -115,11 +112,6 @@ export default class BlurMyShell extends Extension {
     /// `this._on_session_mode_changed` might be called multiple times while in the user session
     /// mode, typically when going back from simple lockscreen and not sleep mode).
     disable() {
-        if (this._popup_idle_id) {
-            GLib.source_remove(this._popup_idle_id);
-            this._popup_idle_id = 0;
-        }
-
         this._log("disabling extension...");
 
         if (this._user_session_mode_enabled)
@@ -172,32 +164,9 @@ export default class BlurMyShell extends Extension {
         this._user_session_mode_enabled = true;
         this._applications_blur.enable_service();
 
-        if (!Main.layoutManager._startingUp) {
-            this._enable_components();
-            return;
-        }
-
-        // wait for the shell to be entirely loaded, this should prevent bugs like #136 and #137
-        this._startup_complete_id = this._connection.connect(
-            Main.layoutManager,
-            'startup-complete',
-            () => {
-                this._startup_complete_id = 0;
-                // restyling the popups is slow, so let the shell draw the last frame of its startup
-                // animation first
-                this._popup_idle_id = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-                    this._popup_idle_id = 0;
-                    if (!this._paused)
-                        this._enable_component(this._popup, this._settings.popup.BLUR);
-                    return GLib.SOURCE_REMOVE;
-                });
-                this._enable_components();
-            }
-        );
-
-        // the startup animation shows the overview and the dash, so they are blurred right away
-        this._enable_component(this._overview_blur, this._settings.overview.BLUR);
-        this._enable_component(this._dash_to_dock_blur, this._settings.dash_to_dock.BLUR);
+        // at login the startup animation has yet to run: done after it, all this would hold up the
+        // first frames of the desktop
+        this._enable_components();
     }
 
     /// Disables the components related to the user session (everything except lockscreen blur and
@@ -210,10 +179,6 @@ export default class BlurMyShell extends Extension {
             this._log("disabling user session mode...");
         }
 
-        if (this._startup_complete_id) {
-            this._connection.disconnect(Main.layoutManager, this._startup_complete_id);
-            this._startup_complete_id = 0;
-        }
         this._applications_blur.disable_service();
 
         this._panel_blur.disable();
@@ -248,8 +213,8 @@ export default class BlurMyShell extends Extension {
         }
     }
 
-    /// Enables every component from the user session needed, should be called when the shell is
-    /// entirely loaded as the `enable` methods interact with it.
+    /// Enables every component from the user session needed. At login the shell may still be starting
+    /// up: its actors exist by then, but the startup animation has yet to end.
     _enable_components() {
         this._enable_component(this._panel_blur, this._settings.panel.BLUR);
         this._enable_component(this._dash_to_dock_blur, this._settings.dash_to_dock.BLUR);
@@ -259,8 +224,7 @@ export default class BlurMyShell extends Extension {
         this._enable_component(this._window_list_blur, this._settings.window_list.BLUR);
         this._enable_component(this._coverflow_alt_tab_blur, this._settings.coverflow_alt_tab.BLUR);
         this._enable_component(this._screenshot_blur, this._settings.screenshot.BLUR);
-        if (!this._popup_idle_id)
-            this._enable_component(this._popup, this._settings.popup.BLUR);
+        this._enable_component(this._popup, this._settings.popup.BLUR);
 
         this._log("all components enabled.");
     }
