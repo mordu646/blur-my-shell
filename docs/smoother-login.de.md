@@ -6,13 +6,13 @@ Nach dem Anmelden ruckelte GNOME genau dann, wenn der Desktop erschien. Ohne die
 
 ## Die Ursache
 
-Blur my Shell wartet, bis GNOMEs Startanimation vorbei ist, und richtet dann das meiste auf einmal ein. Allein bei den Pop-ups heißt das: die Oberfläche neu gestalten und jedes vorhandene Menü vorbereiten, in unserem Test 24 Flächen. So lange zeichnet GNOME nichts, und das Bild hängt genau dann, wenn der Desktop da ist.
+Blur my Shell (Version 81) wartet, bis GNOMEs Startanimation vorbei ist, und richtet dann das meiste auf einmal ein. Allein bei den Pop-ups heißt das: die Oberfläche neu gestalten und jedes vorhandene Menü vorbereiten, in unserem Test 24 Flächen. So lange zeichnet GNOME nichts, und das Bild hängt genau dann, wenn der Desktop da ist.
 
 Das passiert einmal pro Anmeldung. Danach ist alles fertig, deshalb ruckelt im Alltag nichts.
 
 ## Die Änderung
 
-| | Original | Dieser Fork |
+| | Original (81) | Dieser Fork |
 |---|---|---|
 | **Wann** | Wenn der Desktop da ist | Am Anfang der Anmeldung, solange der Bildschirm noch dunkel ist |
 | **Wie** | Alle Menüs auf einen Schlag | Ein Menü nach dem anderen, wenn GNOME gerade nichts zu tun hat |
@@ -21,28 +21,30 @@ Aussehen und Einstellungen bleiben gleich. Der Code steht in [`src/extension.js`
 
 ## Was es bringt
 
-So lange hing GNOME ab kurz vor dem Desktop, gemessen in einer getrennten Test-Sitzung mit GNOME 51.2 bei 2560x1600, nur mit dieser Erweiterung, je drei Anmeldungen (beim Pull Request fünf):
+Gemessen am 27. Dezember 2026 in einer getrennten Test-Sitzung mit GNOME 51.2 bei 2560x1600. Gezählt sind Hänger von mehr als 28 ms auf dem Desktop:
 
-| | Wenn der Desktop erscheint | Direkt danach |
+| | Anmeldungen mit Hänger | Längster Hänger je Anmeldung |
 |---|---|---|
-| Original (81) | 110, 112 und 115 ms | – |
-| [Pull Request 1423](https://github.com/aunetx/blur-my-shell/pull/1423) | 36 bis 40 ms | 62 bis 67 ms |
-| Dieser Fork | kein Hänger über 28 ms | kein Hänger über 28 ms |
+| Original mit [Pull Request 1423](https://github.com/aunetx/blur-my-shell/pull/1423) | 20 von 20 | meist rund 60 ms, höchstens 94 ms |
+| Dieser Fork | 0 von 20 | – |
+| Dieser Fork mit dem [Fork von Dash2Dock Lite](https://github.com/mordu646/dash2dock-lite/blob/main/docs/smoother-login.de.md) und drei weiteren Erweiterungen | 0 von 35 | – |
 
-Auf einem MacBook Pro 13" 2020 mit Fedora 45, zusammen mit [derselben Idee für Dash2Dock Lite](https://github.com/mordu646/dash2dock-lite), war noch ein Ruckler da, aber deutlich angenehmer als vorher.
+Die ersten beiden Zeilen sind nur mit dieser Erweiterung gemessen. Version 81 hing in drei früheren Messungen jedes Mal 110 bis 115 ms.
+
+Auf einem MacBook Pro 13" 2020 mit Fedora 45, zusammen mit dem Dock, war die Anmeldung deutlich ruhiger als vorher. Dort lief eine frühere Fassung dieser Änderung.
 
 ## Die Nachteile
 
 - **Die Arbeit verschwindet nicht.** Sie fällt jetzt in das Einblenden aus dem Dunkeln, das dadurch stärker ruckeln kann.
-- **Sie passt nicht immer in die dunkle Phase.** Mit mehreren Erweiterungen oder bei einem langsameren Start kann ein Rest noch auf dem Desktop landen. Mit Blur my Shell, Dash2Dock Lite und drei weiteren Erweiterungen hatten 10 von 15 Test-Anmeldungen keinen Hänger auf dem Desktop. Die übrigen hatten ein bis zwei von bis zu 0,24 Sekunden.
-- **Eine Vorsichtsmaßnahme fällt weg.** Das Original wartet wegen früherer Fehler, bis GNOME fertig geladen ist. Wir haben keinen davon gesehen, aber nur auf einem Gerät getestet.
+- **Eine Garantie ist es nicht.** Ist der Rechner beim Anmelden stark beschäftigt, landet ein Teil trotzdem auf dem Desktop.
+- **Eine Vorsichtsmaßnahme fällt weg.** Das Original wartet wegen früherer Fehler, bis GNOME fertig geladen ist. Wir haben keinen davon gesehen, aber nur mit GNOME 51.2 getestet, nicht mit Dash to Dock und nicht nach dem Aufwachen aus dem Ruhezustand.
 
 Deshalb hat das Original die sanftere Fassung aus dem Pull Request übernommen (am 27. Dezember 2026, in Version 81 noch nicht enthalten): Sie lässt die Startanimation in Ruhe und richtet nur die Menüs erst direkt nach ihrem letzten Bild ein.
 
 ## Was getestet ist
 
-- Sperren und Entsperren, und die Erweiterung aus- und wieder einschalten, auch während des Starts.
-- **Nicht getestet:** mehrere Bildschirme und GNOME 46 bis 50.
+- Sperren und Entsperren, und die Erweiterung aus- und wieder einschalten, auch während des Starts. Die Schnelleinstellungen sehen genauso aus wie im Original.
+- **Nicht getestet:** mehrere Bildschirme, Dash to Dock, Dash to Panel, Aufwachen aus dem Ruhezustand und GNOME 46 bis 50.
 
 ## Installieren
 

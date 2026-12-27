@@ -6,13 +6,13 @@ After logging in, GNOME stuttered just as the desktop appeared. With Blur my She
 
 ## The cause
 
-Blur my Shell waits until GNOME's startup animation is over and then sets up most of its blur at once. For the popups alone that means restyling the interface and preparing every menu that exists, 24 surfaces in our test. GNOME draws nothing during that time, so the picture hangs just as the desktop is there.
+Blur my Shell (version 81) waits until GNOME's startup animation is over and then sets up most of its blur at once. For the popups alone that means restyling the interface and preparing every menu that exists, 24 surfaces in our test. GNOME draws nothing during that time, so the picture hangs just as the desktop is there.
 
 It happens once per login. After that everything is ready, which is why nothing stutters in daily use.
 
 ## The change
 
-| | Original | This fork |
+| | Original (81) | This fork |
 |---|---|---|
 | **When** | When the desktop is there | At the start of the login, while the screen is still dark |
 | **How** | All menus in one go | One menu at a time, while GNOME has nothing else to do |
@@ -21,28 +21,30 @@ The look and the settings stay the same. The code is in [`src/extension.js`](../
 
 ## What it brings
 
-How long GNOME hung from shortly before the desktop on, in a separate GNOME 51.2 test session at 2560x1600 with only this extension, three logins each (five for the pull request):
+Measured on 27 December 2026 in a separate GNOME 51.2 test session at 2560x1600. Counted are hangs of more than 28 ms on the desktop:
 
-| | As the desktop appears | Right after that |
+| | Logins with a hang | Longest hang per login |
 |---|---|---|
-| Original (81) | 110, 112 and 115 ms | – |
-| [Pull request 1423](https://github.com/aunetx/blur-my-shell/pull/1423) | 36 to 40 ms | 62 to 67 ms |
-| This fork | no hang over 28 ms | no hang over 28 ms |
+| Original with [pull request 1423](https://github.com/aunetx/blur-my-shell/pull/1423) | 20 of 20 | mostly around 60 ms, at most 94 ms |
+| This fork | 0 of 20 | – |
+| This fork with the [Dash2Dock Lite fork](https://github.com/mordu646/dash2dock-lite/blob/main/docs/smoother-login.md) and three more extensions | 0 of 35 | – |
 
-On a MacBook Pro 13" 2020 with Fedora 45, together with [the same idea for Dash2Dock Lite](https://github.com/mordu646/dash2dock-lite), a stutter was still there but clearly more pleasant than before.
+The first two rows were measured with only this extension. In three earlier measurements, version 81 hung for 110 to 115 ms each time.
+
+On a MacBook Pro 13" 2020 with Fedora 45, together with the dock, the login was clearly smoother than before. That was an earlier version of this change.
 
 ## The downsides
 
 - **The work does not go away.** It now falls into the fade-in from the dark, which can stutter more than before.
-- **It does not always fit into the dark phase.** With several extensions, or on a slower start, some of it can still reach the desktop. With Blur my Shell, Dash2Dock Lite and three more extensions, 10 of 15 test logins had no hang on the desktop. The others had one or two, of up to 0.24 seconds.
-- **It gives up a precaution.** The original waits for GNOME to finish loading because of earlier bugs. We saw none of them, but we tested only one machine.
+- **It is no guarantee.** If the computer is very busy at login, some of it still reaches the desktop.
+- **It gives up a precaution.** The original waits for GNOME to finish loading because of earlier bugs. We saw none of them, but we only tested GNOME 51.2, not with Dash to Dock and not after waking from sleep.
 
 That is why the original took the gentler version from the pull request (merged on 27 December 2026, not in version 81 yet), which leaves the startup animation alone and only moves the menus to right after its last frame.
 
 ## What was tested
 
-- Locking and unlocking, and turning the extension off and on, also during startup.
-- **Not tested:** several monitors, and GNOME 46 to 50.
+- Locking and unlocking, and turning the extension off and on, also during startup. Quick Settings looks exactly like in the original.
+- **Not tested:** several monitors, Dash to Dock, Dash to Panel, waking from sleep, and GNOME 46 to 50.
 
 ## Install
 
