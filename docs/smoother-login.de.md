@@ -37,7 +37,7 @@ Auf einem MacBook Pro 13" 2020 mit Fedora 45, zusammen mit [derselben Idee für 
 - **Sie passt nicht immer in die dunkle Phase.** Mit mehreren Erweiterungen oder bei einem langsameren Start kann ein Rest noch auf dem Desktop landen. Mit Blur my Shell, Dash2Dock Lite und drei weiteren Erweiterungen hatten 10 von 15 Test-Anmeldungen keinen Hänger auf dem Desktop. Die übrigen hatten ein bis zwei von bis zu 0,24 Sekunden.
 - **Eine Vorsichtsmaßnahme fällt weg.** Das Original wartet wegen früherer Fehler, bis GNOME fertig geladen ist. Wir haben keinen davon gesehen, aber nur auf einem Gerät getestet.
 
-Deshalb bietet der Pull Request die sanftere Fassung an: Sie lässt die Startanimation in Ruhe und richtet nur die Menüs erst direkt nach ihrem letzten Bild ein.
+Deshalb hat das Original die sanftere Fassung aus dem Pull Request übernommen (am 27. Dezember 2026, in Version 81 noch nicht enthalten): Sie lässt die Startanimation in Ruhe und richtet nur die Menüs erst direkt nach ihrem letzten Bild ein.
 
 ## Was getestet ist
 

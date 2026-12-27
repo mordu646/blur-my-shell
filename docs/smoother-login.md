@@ -37,7 +37,7 @@ On a MacBook Pro 13" 2020 with Fedora 45, together with [the same idea for Dash2
 - **It does not always fit into the dark phase.** With several extensions, or on a slower start, some of it can still reach the desktop. With Blur my Shell, Dash2Dock Lite and three more extensions, 10 of 15 test logins had no hang on the desktop. The others had one or two, of up to 0.24 seconds.
 - **It gives up a precaution.** The original waits for GNOME to finish loading because of earlier bugs. We saw none of them, but we tested only one machine.
 
-That is why the pull request offers the gentler version, which leaves the startup animation alone and only moves the menus to right after its last frame.
+That is why the original took the gentler version from the pull request (merged on 27 December 2026, not in version 81 yet), which leaves the startup animation alone and only moves the menus to right after its last frame.
 
 ## What was tested
 
