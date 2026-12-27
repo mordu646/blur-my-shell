@@ -199,9 +199,9 @@ export default class BlurMyShell extends Extension {
             }
         );
 
-        // the startup animation shows the overview and the dash, so they are blurred right away
-        this._enable_component(this._overview_blur, this._settings.overview.BLUR);
-        this._enable_component(this._dash_to_dock_blur, this._settings.dash_to_dock.BLUR);
+        // the startup animation has just begun and the screen is still dark, so do everything now:
+        // done later, it holds up frames that are easy to see
+        this._enable_components();
     }
 
     /// Disables the components related to the user session (everything except lockscreen blur and
